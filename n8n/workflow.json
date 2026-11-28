@@ -1,0 +1,100 @@
+{
+  "name": "Domain Registration Risk API - client examples",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d1000000-0000-4000-8000-000000000001",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-560, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://domain-registration-risk-api.p.rapidapi.com/v1/tlds?limit=3",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "domain-registration-risk-api.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": { "response": { "response": { "responseFormat": "json" } } }
+      },
+      "id": "d1000000-0000-4000-8000-000000000002",
+      "name": "Bootstrap sample",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-340, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://domain-registration-risk-api.p.rapidapi.com/v1/domain/check",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "domain-registration-risk-api.p.rapidapi.com"
+            },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domain\": \"google.com\"\n}",
+        "options": { "response": { "response": { "responseFormat": "json" } } }
+      },
+      "id": "d1000000-0000-4000-8000-000000000003",
+      "name": "Check one domain",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-120, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://domain-registration-risk-api.p.rapidapi.com/v1/domains/check",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "domain-registration-risk-api.p.rapidapi.com"
+            },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"items\": [\n    { \"id\": \"a\", \"domain\": \"google.com\" },\n    { \"id\": \"b\", \"domain\": \"example.com\" }\n  ]\n}",
+        "options": { "response": { "response": { "responseFormat": "json" } } }
+      },
+      "id": "d1000000-0000-4000-8000-000000000004",
+      "name": "Check a batch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [100, 300]
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [[{ "node": "Bootstrap sample", "type": "main", "index": 0 }]]
+    },
+    "Bootstrap sample": {
+      "main": [[{ "node": "Check one domain", "type": "main", "index": 0 }]]
+    },
+    "Check one domain": {
+      "main": [[{ "node": "Check a batch", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}
