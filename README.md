@@ -78,7 +78,7 @@ The origin also requires its gateway secret, but RapidAPI injects that for you. 
 
 ## Freshness
 
-`/v1/tlds` returns `built_at_utc`, `stale` and `meta.source_url`. A bootstrap older than 48 hours returns `503 STALE_FEED` for lookup routes; `/v1/rules` and `/health` stay available.
+`/v1/tlds` returns `built_at_utc` (content capture), `checked_at_utc` (last successful IANA check), `stale` and `meta.source_url`. A bootstrap whose latest check is older than 48 hours returns `503 STALE_FEED` for lookup routes; `/v1/rules` and `/health` stay available.
 
 ## Notes
 
